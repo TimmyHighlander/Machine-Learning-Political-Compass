@@ -1,0 +1,218 @@
+<html>
+<head>
+<title>compass.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #2aacb8;}
+.s5 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+compass.java</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">Scanner</span><span class="s2">;</span>
+<span class="s3">//we are doing a political compass, using two parameters, {x, y} (how right they are economically, and how authoritarian they are}</span>
+<span class="s0">public class </span><span class="s1">compass </span><span class="s2">{</span>
+
+    <span class="s0">static double </span><span class="s1">w00_1</span><span class="s2">, </span><span class="s1">w10_1</span><span class="s2">, </span><span class="s1">w01_1</span><span class="s2">, </span><span class="s1">w11_1</span><span class="s2">;</span>
+    <span class="s0">static double </span><span class="s1">b0_1</span><span class="s2">, </span><span class="s1">b1_1</span><span class="s2">;</span>
+    <span class="s0">static double </span><span class="s1">w00_2</span><span class="s2">, </span><span class="s1">w10_2</span><span class="s2">;</span>
+    <span class="s0">static double </span><span class="s1">b0_2</span><span class="s2">;</span>
+    <span class="s0">static double </span><span class="s1">a0_1</span><span class="s2">, </span><span class="s1">a1_1</span><span class="s2">, </span><span class="s1">a0_2</span><span class="s2">;</span>
+    <span class="s0">static double </span><span class="s1">learningrate</span><span class="s2">;</span>
+    <span class="s3">//we declare all weights, biases, activation values, and the learning rate</span>
+
+    <span class="s0">public static double </span><span class="s1">sigmoid</span><span class="s2">(</span><span class="s0">double </span><span class="s1">x</span><span class="s2">) {</span>
+        <span class="s0">return </span><span class="s4">1.0 </span><span class="s2">/ (</span><span class="s4">1.0 </span><span class="s2">+ </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">exp</span><span class="s2">(-</span><span class="s1">x</span><span class="s2">));</span>
+    <span class="s2">}</span>
+    <span class="s3">//sigmoid function, squishes everything from 0 to 1</span>
+    <span class="s0">public static double </span><span class="s1">sigmoidDerivative</span><span class="s2">(</span><span class="s0">double </span><span class="s1">output</span><span class="s2">) {</span>
+        <span class="s0">return </span><span class="s1">output </span><span class="s2">* (</span><span class="s4">1.0 </span><span class="s2">- </span><span class="s1">output</span><span class="s2">);</span>
+    <span class="s2">}</span>
+    <span class="s3">//this is the computed derivative of the sigmoid function (it's really simple)</span>
+
+    <span class="s0">public static void </span><span class="s1">forwarding</span><span class="s2">(</span><span class="s0">double </span><span class="s1">input0</span><span class="s2">, </span><span class="s0">double </span><span class="s1">input1</span><span class="s2">) {</span>
+        <span class="s3">//forwarding step, we assign every activation value, knowing the weights, biases and inputs (weights and biases are initially random)</span>
+        <span class="s0">double </span><span class="s1">z0_1 </span><span class="s2">= (</span><span class="s1">input0 </span><span class="s2">* </span><span class="s1">w00_1</span><span class="s2">) + (</span><span class="s1">input1 </span><span class="s2">* </span><span class="s1">w10_1</span><span class="s2">) + </span><span class="s1">b0_1</span><span class="s2">;</span>
+        <span class="s1">a0_1 </span><span class="s2">= </span><span class="s1">sigmoid</span><span class="s2">(</span><span class="s1">z0_1</span><span class="s2">); </span><span class="s3">//activation from inputs to hidden neuron 1</span>
+
+        <span class="s0">double </span><span class="s1">z1_1 </span><span class="s2">= (</span><span class="s1">input0 </span><span class="s2">* </span><span class="s1">w01_1</span><span class="s2">) + (</span><span class="s1">input1 </span><span class="s2">* </span><span class="s1">w11_1</span><span class="s2">) + </span><span class="s1">b1_1</span><span class="s2">;</span>
+        <span class="s1">a1_1 </span><span class="s2">= </span><span class="s1">sigmoid</span><span class="s2">(</span><span class="s1">z1_1</span><span class="s2">); </span><span class="s3">//activation from inputs to hidden neuron 2</span>
+
+        <span class="s0">double </span><span class="s1">z0_2 </span><span class="s2">= (</span><span class="s1">a0_1 </span><span class="s2">* </span><span class="s1">w00_2</span><span class="s2">) + (</span><span class="s1">a1_1 </span><span class="s2">* </span><span class="s1">w10_2</span><span class="s2">) + </span><span class="s1">b0_2</span><span class="s2">;</span>
+        <span class="s1">a0_2 </span><span class="s2">= </span><span class="s1">sigmoid</span><span class="s2">(</span><span class="s1">z0_2</span><span class="s2">); </span><span class="s3">//activation from hidden neurons to output</span>
+    <span class="s2">}</span>
+
+    <span class="s0">public static void </span><span class="s1">main</span><span class="s2">(</span><span class="s1">String</span><span class="s2">[] </span><span class="s1">args</span><span class="s2">) {</span>
+        <span class="s1">Scanner scanner </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Scanner</span><span class="s2">(</span><span class="s1">System</span><span class="s2">.</span><span class="s1">in</span><span class="s2">);</span>
+
+        <span class="s3">// Initialize random weights, between -1 and 1</span>
+        <span class="s1">w00_1 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">; </span><span class="s1">w10_1 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">;</span>
+        <span class="s1">w01_1 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">; </span><span class="s1">w11_1 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">;</span>
+        <span class="s1">b0_1 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">;  </span><span class="s1">b1_1 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">;</span>
+        <span class="s1">w00_2 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">; </span><span class="s1">w10_2 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">;</span>
+        <span class="s1">b0_2 </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">random</span><span class="s2">()*</span><span class="s4">2</span><span class="s2">-</span><span class="s4">1</span><span class="s2">;</span>
+        <span class="s1">learningrate </span><span class="s2">= </span><span class="s4">0.5</span><span class="s2">; </span><span class="s3">//useful to not take huge steps</span>
+
+        <span class="s3">// PHASE 1: DATA COLLECTION</span>
+        <span class="s1">String</span><span class="s2">[] </span><span class="s1">questions </span><span class="s2">= {</span>
+                <span class="s5">&quot;Politician: Iosif Stalin (Far Left, Authoritarian)&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Politician: Ronald Reagan (Right, Moderately Authoritarian)&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Politician: Benito Mussolini (Right, Authoritarian)&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Politician: Enrico Berlinguer (Democratic Socialist)&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Politician: Matteo Renzi (Center-Right)&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Politician: Ursula Von der Leyen (Technocrat)&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Idea: Revolution sometimes is the only solution&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Idea: Healthcare should be privatized, at least partially&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Idea: The government should plan the economy centrally.&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Idea: A just war can exist, especially if it's to free other countries and turn them into a democracy&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Idea: Marijuana should be legalised&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Idea: There should be absolutely no gun control, and markets should be as free as people'&quot;</span>
+        <span class="s2">};</span>
+
+        <span class="s0">double</span><span class="s2">[][] </span><span class="s1">inputs </span><span class="s2">= {</span>
+                <span class="s2">{</span><span class="s4">0.00</span><span class="s2">, </span><span class="s4">0.95</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.92</span><span class="s2">, </span><span class="s4">0.43</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.99</span><span class="s2">, </span><span class="s4">0.98</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.18</span><span class="s2">, </span><span class="s4">0.56</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.57</span><span class="s2">, </span><span class="s4">0.45</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.6</span><span class="s2">, </span><span class="s4">0.55</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.15</span><span class="s2">, </span><span class="s4">0.8</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.72</span><span class="s2">, </span><span class="s4">0.43</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.35</span><span class="s2">, </span><span class="s4">0.85</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.95</span><span class="s2">, </span><span class="s4">0.63</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.32</span><span class="s2">, </span><span class="s4">0.01</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.97</span><span class="s2">, </span><span class="s4">0.05</span><span class="s2">}</span>
+        <span class="s2">};</span>
+
+        <span class="s0">double</span><span class="s2">[] </span><span class="s1">targets </span><span class="s2">= </span><span class="s0">new double</span><span class="s2">[</span><span class="s4">12</span><span class="s2">];</span>
+
+        <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;=== AI POLITICAL COMPASS TEST ===&quot;</span><span class="s2">);</span>
+        <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;Answer with a score from 1 to 10&quot;</span><span class="s2">);</span>
+
+        <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">i </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">i </span><span class="s2">&lt; </span><span class="s4">12</span><span class="s2">; </span><span class="s1">i</span><span class="s2">++) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">print</span><span class="s2">((</span><span class="s1">i</span><span class="s2">+</span><span class="s4">1</span><span class="s2">) + </span><span class="s5">&quot;) &quot; </span><span class="s2">+ </span><span class="s1">questions</span><span class="s2">[</span><span class="s1">i</span><span class="s2">] + </span><span class="s5">&quot; -&gt; Score: &quot;</span><span class="s2">);</span>
+            <span class="s0">double </span><span class="s1">voto </span><span class="s2">= </span><span class="s1">scanner</span><span class="s2">.</span><span class="s1">nextDouble</span><span class="s2">();</span>
+            <span class="s1">voto </span><span class="s2">= </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">max</span><span class="s2">(</span><span class="s4">1</span><span class="s2">, </span><span class="s1">Math</span><span class="s2">.</span><span class="s1">min</span><span class="s2">(</span><span class="s4">10</span><span class="s2">, </span><span class="s1">voto</span><span class="s2">)); </span><span class="s3">//to force vote between 1 and 10</span>
+            <span class="s1">targets</span><span class="s2">[</span><span class="s1">i</span><span class="s2">] = </span><span class="s1">voto </span><span class="s2">/ </span><span class="s4">10.0 </span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;</span><span class="s0">\n</span><span class="s5">Training Neural Network in progress...&quot;</span><span class="s2">);</span>
+
+        <span class="s3">// TRAINING</span>
+        <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">i </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">i </span><span class="s2">&lt; </span><span class="s4">100000</span><span class="s2">; </span><span class="s1">i</span><span class="s2">++) {</span>
+            <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">r </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">r </span><span class="s2">&lt; </span><span class="s4">12</span><span class="s2">; </span><span class="s1">r</span><span class="s2">++) {</span>
+                <span class="s0">double </span><span class="s1">in0 </span><span class="s2">= </span><span class="s1">inputs</span><span class="s2">[</span><span class="s1">r</span><span class="s2">][</span><span class="s4">0</span><span class="s2">];</span>
+                <span class="s0">double </span><span class="s1">in1 </span><span class="s2">= </span><span class="s1">inputs</span><span class="s2">[</span><span class="s1">r</span><span class="s2">][</span><span class="s4">1</span><span class="s2">];</span>
+                <span class="s0">double </span><span class="s1">target </span><span class="s2">= </span><span class="s1">targets</span><span class="s2">[</span><span class="s1">r</span><span class="s2">];</span>
+
+                <span class="s1">forwarding</span><span class="s2">(</span><span class="s1">in0</span><span class="s2">, </span><span class="s1">in1</span><span class="s2">);</span>
+
+                <span class="s0">double </span><span class="s1">deltaOutput </span><span class="s2">= </span><span class="s1">sigmoidDerivative</span><span class="s2">(</span><span class="s1">a0_2</span><span class="s2">) * </span><span class="s4">2 </span><span class="s2">* (</span><span class="s1">a0_2 </span><span class="s2">- </span><span class="s1">target</span><span class="s2">);</span>
+                <span class="s0">double </span><span class="s1">dC_da0_1 </span><span class="s2">= </span><span class="s1">deltaOutput </span><span class="s2">* </span><span class="s1">w00_2</span><span class="s2">;</span>
+                <span class="s0">double </span><span class="s1">dC_da1_1 </span><span class="s2">= </span><span class="s1">deltaOutput </span><span class="s2">* </span><span class="s1">w10_2</span><span class="s2">;</span>
+
+                <span class="s0">double </span><span class="s1">dC_dz0_1 </span><span class="s2">= </span><span class="s1">dC_da0_1 </span><span class="s2">* </span><span class="s1">sigmoidDerivative</span><span class="s2">(</span><span class="s1">a0_1</span><span class="s2">);</span>
+                <span class="s0">double </span><span class="s1">dC_dz1_1 </span><span class="s2">= </span><span class="s1">dC_da1_1 </span><span class="s2">* </span><span class="s1">sigmoidDerivative</span><span class="s2">(</span><span class="s1">a1_1</span><span class="s2">);</span>
+
+                <span class="s1">w00_1 </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* (</span><span class="s1">dC_dz0_1 </span><span class="s2">* </span><span class="s1">in0</span><span class="s2">);</span>
+                <span class="s1">w10_1 </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* (</span><span class="s1">dC_dz0_1 </span><span class="s2">* </span><span class="s1">in1</span><span class="s2">);</span>
+                <span class="s1">b0_1  </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* </span><span class="s1">dC_dz0_1</span><span class="s2">;</span>
+
+                <span class="s1">w01_1 </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* (</span><span class="s1">dC_dz1_1 </span><span class="s2">* </span><span class="s1">in0</span><span class="s2">);</span>
+                <span class="s1">w11_1 </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* (</span><span class="s1">dC_dz1_1 </span><span class="s2">* </span><span class="s1">in1</span><span class="s2">);</span>
+                <span class="s1">b1_1  </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* </span><span class="s1">dC_dz1_1</span><span class="s2">;</span>
+
+                <span class="s1">w00_2 </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* (</span><span class="s1">deltaOutput </span><span class="s2">* </span><span class="s1">a0_1</span><span class="s2">);</span>
+                <span class="s1">w10_2 </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* (</span><span class="s1">deltaOutput </span><span class="s2">* </span><span class="s1">a1_1</span><span class="s2">);</span>
+                <span class="s1">b0_2  </span><span class="s2">-= </span><span class="s1">learningrate </span><span class="s2">* </span><span class="s1">deltaOutput</span><span class="s2">;</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+
+        <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;Training completed!</span><span class="s0">\n</span><span class="s5">&quot;</span><span class="s2">);</span>
+
+        <span class="s3">// DATABASE</span>
+        <span class="s1">String</span><span class="s2">[] </span><span class="s1">databaseNames </span><span class="s2">= {</span><span class="s5">&quot;Barack Obama&quot;</span><span class="s2">, </span><span class="s5">&quot;Deng Xiaoping&quot;</span><span class="s2">, </span><span class="s5">&quot;Sergio Mattarella&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Winston Churchill&quot;</span><span class="s2">, </span><span class="s5">&quot;Che Guevara&quot;</span><span class="s2">, </span><span class="s5">&quot;Margaret Thatcher&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Karl Marx&quot;</span><span class="s2">, </span><span class="s5">&quot;Javier Milei&quot;</span><span class="s2">, </span><span class="s5">&quot;Lenin&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Abraham Lincoln&quot;</span><span class="s2">, </span><span class="s5">&quot;Mao Zedong&quot;</span><span class="s2">, </span><span class="s5">&quot;Giorgia Meloni&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Matteo Salvini&quot;</span><span class="s2">, </span><span class="s5">&quot;Bernie Sanders&quot;</span><span class="s2">, </span><span class="s5">&quot;Donald Trump&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Napoleon Bonaparte&quot;</span><span class="s2">, </span><span class="s5">&quot;Rosa Luxemburg&quot;</span><span class="s2">, </span><span class="s5">&quot;Martin Luther King&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Carlo Calenda&quot;</span><span class="s2">, </span><span class="s5">&quot;Elly Schlein&quot;</span><span class="s2">, </span><span class="s5">&quot;Silvio Berlusconi&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Muhammar Gheddafi&quot;</span><span class="s2">, </span><span class="s5">&quot;Pier Paolo Pasolini&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Giuseppe Conte&quot;</span><span class="s2">, </span><span class="s5">&quot;Pietro Cenciarelli&quot;</span><span class="s2">, </span><span class="s5">&quot;Antonio Gramsci&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Ignazio La Russa&quot;</span><span class="s2">, </span><span class="s5">&quot;Emmanuel Macron&quot;</span><span class="s2">, </span><span class="s5">&quot;Emmanuel Kant&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Giulio Cesare&quot;</span><span class="s2">, </span><span class="s5">&quot;Pedro Sanchez&quot;</span><span class="s2">, </span><span class="s5">&quot;Benjamin Netanyahu&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Lula da Silva&quot;</span>
+        <span class="s2">};</span>
+
+        <span class="s0">double</span><span class="s2">[][] </span><span class="s1">databaseCoordinates </span><span class="s2">= {</span>
+                <span class="s2">{</span><span class="s4">0.6</span><span class="s2">, </span><span class="s4">0.6</span><span class="s2">}, {</span><span class="s4">0.35</span><span class="s2">, </span><span class="s4">0.75</span><span class="s2">}, {</span><span class="s4">0.5</span><span class="s2">, </span><span class="s4">0.4</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.8</span><span class="s2">, </span><span class="s4">0.6</span><span class="s2">}, {</span><span class="s4">0.1</span><span class="s2">, </span><span class="s4">0.7</span><span class="s2">}, {</span><span class="s4">0.9</span><span class="s2">, </span><span class="s4">0.8</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.0</span><span class="s2">, </span><span class="s4">0.65</span><span class="s2">}, {</span><span class="s4">1.0</span><span class="s2">, </span><span class="s4">0.1</span><span class="s2">}, {</span><span class="s4">0.1</span><span class="s2">, </span><span class="s4">0.9</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.5</span><span class="s2">, </span><span class="s4">0.4</span><span class="s2">}, {</span><span class="s4">0.0</span><span class="s2">, </span><span class="s4">0.9</span><span class="s2">}, {</span><span class="s4">0.85</span><span class="s2">, </span><span class="s4">0.7</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.8</span><span class="s2">, </span><span class="s4">0.8</span><span class="s2">}, {</span><span class="s4">0.35</span><span class="s2">, </span><span class="s4">0.4</span><span class="s2">}, {</span><span class="s4">0.9</span><span class="s2">, </span><span class="s4">0.88</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.5</span><span class="s2">, </span><span class="s4">0.9</span><span class="s2">}, {</span><span class="s4">0.0</span><span class="s2">, </span><span class="s4">0.5</span><span class="s2">}, {</span><span class="s4">0.3</span><span class="s2">, </span><span class="s4">0.3</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.6</span><span class="s2">, </span><span class="s4">0.45</span><span class="s2">}, {</span><span class="s4">0.4</span><span class="s2">, </span><span class="s4">0.4</span><span class="s2">}, {</span><span class="s4">0.8</span><span class="s2">, </span><span class="s4">0.4</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.4</span><span class="s2">, </span><span class="s4">0.8</span><span class="s2">}, {</span><span class="s4">0.15</span><span class="s2">, </span><span class="s4">0.25</span><span class="s2">}, {</span><span class="s4">0.35</span><span class="s2">, </span><span class="s4">0.53</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.2</span><span class="s2">, </span><span class="s4">0.2</span><span class="s2">}, {</span><span class="s4">0.15</span><span class="s2">, </span><span class="s4">0.7</span><span class="s2">}, {</span><span class="s4">0.75</span><span class="s2">, </span><span class="s4">0.95</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.6</span><span class="s2">, </span><span class="s4">0.55</span><span class="s2">}, {</span><span class="s4">0.55</span><span class="s2">, </span><span class="s4">0.25</span><span class="s2">}, {</span><span class="s4">0.6</span><span class="s2">, </span><span class="s4">0.9</span><span class="s2">},</span>
+                <span class="s2">{</span><span class="s4">0.3</span><span class="s2">, </span><span class="s4">0.4</span><span class="s2">}, {</span><span class="s4">0.99</span><span class="s2">, </span><span class="s4">0.9</span><span class="s2">}, {</span><span class="s4">0.2</span><span class="s2">, </span><span class="s4">0.58</span><span class="s2">}</span>
+        <span class="s2">};</span>
+
+        <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;=== ARTIFICIAL INTELLIGENCE RESULTS ===&quot;</span><span class="s2">);</span>
+
+        <span class="s3">// Compute predictions</span>
+        <span class="s0">double</span><span class="s2">[] </span><span class="s1">predictedScores </span><span class="s2">= </span><span class="s0">new double</span><span class="s2">[</span><span class="s1">databaseNames</span><span class="s2">.</span><span class="s1">length</span><span class="s2">];</span>
+
+        <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">i </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">i </span><span class="s2">&lt; </span><span class="s1">databaseNames</span><span class="s2">.</span><span class="s1">length</span><span class="s2">; </span><span class="s1">i</span><span class="s2">++) {</span>
+            <span class="s1">forwarding</span><span class="s2">(</span><span class="s1">databaseCoordinates</span><span class="s2">[</span><span class="s1">i</span><span class="s2">][</span><span class="s4">0</span><span class="s2">], </span><span class="s1">databaseCoordinates</span><span class="s2">[</span><span class="s1">i</span><span class="s2">][</span><span class="s4">1</span><span class="s2">]);</span>
+            <span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">i</span><span class="s2">] = </span><span class="s1">a0_2 </span><span class="s2">* </span><span class="s4">10.0</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s3">// Sort (descending)</span>
+        <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">i </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">i </span><span class="s2">&lt; </span><span class="s1">predictedScores</span><span class="s2">.</span><span class="s1">length </span><span class="s2">- </span><span class="s4">1</span><span class="s2">; </span><span class="s1">i</span><span class="s2">++) {</span>
+            <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">j </span><span class="s2">= </span><span class="s1">i </span><span class="s2">+ </span><span class="s4">1</span><span class="s2">; </span><span class="s1">j </span><span class="s2">&lt; </span><span class="s1">predictedScores</span><span class="s2">.</span><span class="s1">length</span><span class="s2">; </span><span class="s1">j</span><span class="s2">++) {</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">j</span><span class="s2">] &gt; </span><span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">i</span><span class="s2">]) {</span>
+
+                    <span class="s0">double </span><span class="s1">tempScore </span><span class="s2">= </span><span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">i</span><span class="s2">];</span>
+                    <span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">i</span><span class="s2">] = </span><span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">j</span><span class="s2">];</span>
+                    <span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">j</span><span class="s2">] = </span><span class="s1">tempScore</span><span class="s2">;</span>
+
+                    <span class="s1">String tempName </span><span class="s2">= </span><span class="s1">databaseNames</span><span class="s2">[</span><span class="s1">i</span><span class="s2">];</span>
+                    <span class="s1">databaseNames</span><span class="s2">[</span><span class="s1">i</span><span class="s2">] = </span><span class="s1">databaseNames</span><span class="s2">[</span><span class="s1">j</span><span class="s2">];</span>
+                    <span class="s1">databaseNames</span><span class="s2">[</span><span class="s1">j</span><span class="s2">] = </span><span class="s1">tempName</span><span class="s2">;</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+
+        <span class="s3">// Print sorted results with emojis</span>
+        <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">i </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">i </span><span class="s2">&lt; </span><span class="s1">databaseNames</span><span class="s2">.</span><span class="s1">length</span><span class="s2">; </span><span class="s1">i</span><span class="s2">++) {</span>
+            <span class="s1">String icona </span><span class="s2">= </span><span class="s5">&quot;- &quot;</span><span class="s2">; </span><span class="s3">// Default per tutti gli altri</span>
+
+            <span class="s3">// Primi 3 (Medaglie)</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">i </span><span class="s2">== </span><span class="s4">0</span><span class="s2">) </span><span class="s1">icona </span><span class="s2">= </span><span class="s5">&quot;🥇&quot;</span><span class="s2">;</span>
+            <span class="s0">else if </span><span class="s2">(</span><span class="s1">i </span><span class="s2">== </span><span class="s4">1</span><span class="s2">) </span><span class="s1">icona </span><span class="s2">= </span><span class="s5">&quot;🥈&quot;</span><span class="s2">;</span>
+            <span class="s0">else if </span><span class="s2">(</span><span class="s1">i </span><span class="s2">== </span><span class="s4">2</span><span class="s2">) </span><span class="s1">icona </span><span class="s2">= </span><span class="s5">&quot;🥉&quot;</span><span class="s2">;</span>
+                <span class="s3">// Ultimo (Arrabbiatissimo)</span>
+            <span class="s0">else if </span><span class="s2">(</span><span class="s1">i </span><span class="s2">== </span><span class="s1">databaseNames</span><span class="s2">.</span><span class="s1">length </span><span class="s2">- </span><span class="s4">1</span><span class="s2">) </span><span class="s1">icona </span><span class="s2">= </span><span class="s5">&quot;🤬&quot;</span><span class="s2">;</span>
+                <span class="s3">// Penultimi 2 (Arrabbiati)</span>
+            <span class="s0">else if </span><span class="s2">(</span><span class="s1">i </span><span class="s2">== </span><span class="s1">databaseNames</span><span class="s2">.</span><span class="s1">length </span><span class="s2">- </span><span class="s4">2 </span><span class="s2">|| </span><span class="s1">i </span><span class="s2">== </span><span class="s1">databaseNames</span><span class="s2">.</span><span class="s1">length </span><span class="s2">- </span><span class="s4">3</span><span class="s2">) </span><span class="s1">icona </span><span class="s2">= </span><span class="s5">&quot;😠&quot;</span><span class="s2">;</span>
+
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">printf</span><span class="s2">(</span><span class="s5">&quot;%s %-20s -&gt; Predicted score: %4.1f / 10%n&quot;</span><span class="s2">,</span>
+                    <span class="s1">icona</span><span class="s2">, </span><span class="s1">databaseNames</span><span class="s2">[</span><span class="s1">i</span><span class="s2">], </span><span class="s1">predictedScores</span><span class="s2">[</span><span class="s1">i</span><span class="s2">]);</span>
+        <span class="s2">}</span>
+
+        <span class="s1">scanner</span><span class="s2">.</span><span class="s1">close</span><span class="s2">();</span>
+    <span class="s2">}</span>
+
+<span class="s2">}</span></pre>
+</body>
+</html>
